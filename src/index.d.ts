@@ -1405,24 +1405,27 @@ export declare class AxisMarket {
     /**
      * Stream the orderbook depth
      * Returns a snapshot, then updates on book changes
+     * @param onError - Called if the API refuses the subscription, which is then dropped (subscribe again to retry)
      * @returns Unsubscribe function
      */
-    subscribeDepth(params: {base?: string, depth?: number, step?: string, limit?: number}, callback: (depth: OrderbookDepth) => void): () => void;
+    subscribeDepth(params: {base?: string, depth?: number, step?: string, limit?: number}, callback: (depth: OrderbookDepth) => void, onError?: (error: Error) => void): () => void;
     /**
      * Stream the market trades
      * Returns a snapshot, then updates on trades
      * @param callback - Trades and whether they are the snapshot
+     * @param onError - Called if the API refuses the subscription, which is then dropped (subscribe again to retry)
      * @returns Unsubscribe function
      */
-    subscribeTrades(callback: (trades: ApiTrade[], snapshot: boolean) => void): () => void;
+    subscribeTrades(callback: (trades: ApiTrade[], snapshot: boolean) => void, onError?: (error: Error) => void): () => void;
     /**
      * Stream the market candles
      * Returns a snapshot, then updates on trades
      * @param params - `base` is the base asset of the view, `resolution` in seconds or an alias (`5m`, `1h`, …), `limit` the candles in the snapshot (200 by default, at most 200)
      * @param callback - Candles
+     * @param onError - Called if the API refuses the subscription, which is then dropped (subscribe again to retry)
      * @returns Unsubscribe function
      */
-    subscribeCandles(params: {base?: string, resolution: number | string, limit?: number}, callback: (candles: Candle[], snapshot: boolean) => void): () => void;
+    subscribeCandles(params: {base?: string, resolution: number | string, limit?: number}, callback: (candles: Candle[], snapshot: boolean) => void, onError?: (error: Error) => void): () => void;
 }
 
 /** Open order of a tracked account */

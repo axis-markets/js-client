@@ -119,9 +119,11 @@ selling the token oldest first), `backedPct` and `backingPending`.
 | `base`, `quote`, `key`, `created`, `refreshed` | Canonical assets (the contract's `base` and `quote`), the `base/quote` key and oracle check times. |
 | `requote(signer?)` | Re-check the market against the oracle and cache prices (submits nothing when nothing changed). |
 | `subsidize({amount, sponsor?, signer?})` | Extend the oracle feeds access of the market. |
-| `getDepth({base?, depth?, step?, limit?})`, `subscribeDepth({base?, depth?, step?, limit?}, cb)` | Orderbook depth in the requested orientation, levels on multiples of `step`, pushed on book changes. |
-| `subscribeTrades(cb)` | Recent trades, then each new fill. |
-| `subscribeCandles({base?, resolution, limit?}, cb)` | Latest candles in the requested orientation (`limit`, default and max 200), then each candle changed by new trades. |
+| `getDepth({base?, depth?, step?, limit?})`, `subscribeDepth({base?, depth?, step?, limit?}, cb, onError?)` | Orderbook depth in the requested orientation, levels on multiples of `step`, pushed on book changes. |
+| `subscribeTrades(cb, onError?)` | Recent trades, then each new fill. |
+| `subscribeCandles({base?, resolution, limit?}, cb, onError?)` | Latest candles in the requested orientation (`limit`, default and max 200), then each candle changed by new trades. |
+
+`onError(error)` is called if the API refuses the subscription, which is then dropped: subscribe again to retry.
 
 | `AxisAccount` | Description |
 |---|---|

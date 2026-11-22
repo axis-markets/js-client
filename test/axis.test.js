@@ -391,6 +391,33 @@ describe('Axis', () => {
         axis.close()
     })
 
+    test('market subscriptions report a refusal of the API', async () => {
+        mockFetch({'/contract': contractInfo})
+        const {axis} = createAxis()
+        await axis.connect()
+        const market = axis.getMarket(XLM, USDC)
+        const socket = latestSocket()
+        socket.open()
+        const errors = []
+        const received = []
+        //the decimals of a market token are not known yet
+        const error = `Service unavailable. The decimals of the token ${USDC} are not known yet, retry later.`
+        market.subscribeDepth({base: XLM}, depth => received.push(depth), e => errors.push(e))
+        socket.push({type: 'error', id: socket.lastSubscribe('depth').id, error})
+        market.subscribeCandles({base: XLM, resolution: '1h'}, candles => received.push(candles), e => errors.push(e))
+        socket.push({type: 'error', id: socket.lastSubscribe('candles').id, error})
+        market.subscribeTrades(trades => received.push(trades), e => errors.push(e))
+        socket.push({type: 'error', id: socket.lastSubscribe('trades').id, error: 'Too many subscriptions (max 20)'})
+        expect(errors.map(e => e.message)).toEqual([error, error, 'Too many subscriptions (max 20)'])
+        expect(errors[0]).toBeInstanceOf(Error)
+        expect(received).toEqual([])
+        //without a handler a refusal is ignored
+        market.subscribeDepth({base: XLM}, depth => received.push(depth))
+        socket.push({type: 'error', id: socket.lastSubscribe('depth').id, error})
+        expect(received).toEqual([])
+        axis.close()
+    })
+
     test('market requote and subsidize use the canonical asset order', async () => {
         mockFetch({'/contract': contractInfo})
         const {axis, contract} = createAxis()
