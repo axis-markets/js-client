@@ -661,6 +661,16 @@ describe('AxisAccount', () => {
         axis.close()
     })
 
+    test('an update of the price or amount restarts the fill progress, a new expiration keeps it', async () => {
+        const {account, axis} = await setup([apiOrder(1, {amount: '500000000'})])
+        expect(account.getOrder('1')).toMatchObject({quote: 1_000_000_000n, filledPct: 0.5})
+        await account.update([{id: '1', expires: 1_900_000_000}])
+        expect(account.getOrder('1')).toMatchObject({quote: 1_000_000_000n, filledPct: 0.5, expires: 1_900_000_000})
+        await account.update([{id: '1', price: P / 4n}])
+        expect(account.getOrder('1')).toMatchObject({quote: 500_000_000n, amount: 500_000_000n, filledPct: 0})
+        axis.close()
+    })
+
     test('update lowers the allowance of a shrunk order and backs a changed order the allowance does not cover', async () => {
         const {account, contract, socket, topic, axis} = await setup()
         await account.update([{id: '1', amount: 400_000_000n}])

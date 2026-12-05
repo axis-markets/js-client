@@ -825,7 +825,7 @@ export interface ApiOrder {
     price: string;
     /** Rational price representation */
     rprice: string;
-    /** Selling amount at creation */
+    /** Original selling amount */
     quote: string;
     /** Amount left to sell */
     amount: string;
@@ -1446,7 +1446,7 @@ export interface AccountOrder {
     price: bigint;
     /** Amount of `selling` left */
     amount: bigint;
-    /** Amount of `selling` at creation */
+    /** Original selling amount */
     quote: bigint;
     /** Expiration UNIX timestamp in seconds, 0 = none */
     expires: number;
@@ -1462,7 +1462,7 @@ export interface AccountOrder {
     backedPct: number | null;
     /** The backing is not confirmed yet */
     backingPending: boolean;
-    /** Filled share of the initial amount (0..1) */
+    /** Filled share of `quote` (0..1) */
     filledPct: number;
     /** Created by this client, not reported by the indexer yet */
     pending: boolean;

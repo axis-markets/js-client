@@ -427,7 +427,7 @@ export class AxisApiClient {
  * @property {string} selling - Selling asset contract id
  * @property {string} price - Order price
  * @property {string} rprice - Rational price representation
- * @property {string} quote - Selling amount at creation
+ * @property {string} quote - Original selling amount
  * @property {string} amount - Amount left to sell
  * @property {string} [backed] - Amount the maker can actually deliver, when the indexer tracks backing
  * @property {ApiOrderBacking} [backing] - Maker backing details, when the indexer tracks backing

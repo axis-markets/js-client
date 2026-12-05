@@ -811,6 +811,10 @@ export class AxisAccount extends Emitter {
                     this.removed.set(key, until)
                 }
             } else if (current) {
+                //a new price or amount is a new version of the order that nothing has filled yet
+                if (update.price !== current.price || update.amount !== current.amount) {
+                    Object.assign(current, {quote: update.amount, filledPct: 0})
+                }
                 Object.assign(current, {amount: update.amount, price: update.price, expires: Number(update.expires)})
             }
         }
@@ -1279,7 +1283,7 @@ function newestFirst(x, y) {
  * @property {'ACTIVE'|'FILLED'|'CANCELED'|'EXPIRED'} status - Current status
  * @property {bigint} price - `buying` per 1 `selling`, contract scale (18 decimals)
  * @property {bigint} amount - Amount of `selling` left
- * @property {bigint} quote - Amount of `selling` at creation
+ * @property {bigint} quote - Original `selling` amount
  * @property {number} expires - Expiration UNIX timestamp in seconds, 0 = none
  * @property {number} created - Creation time, UNIX milliseconds
  * @property {number} updated - Last change, UNIX milliseconds
@@ -1287,7 +1291,7 @@ function newestFirst(x, y) {
  * @property {bigint|null} backed - Share of the account budget in `selling` that backs the order
  * @property {number|null} backedPct - `backed / amount` (0..1), null when unknown
  * @property {boolean} backingPending - The backing is not confirmed yet
- * @property {number} filledPct - Filled share of the initial amount (0..1)
+ * @property {number} filledPct - Filled share of `quote` (0..1)
  * @property {boolean} pending - Created by this client, not reported by the indexer yet
  */
 
